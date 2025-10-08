@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPTT - Professional MOTOTRBO Dispatch Solution</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #7ec74e;
+            --secondary-green: #5ba93b;
+            --dark-blue: #0f172a;
+            --medium-blue: #1e293b;
+            --light-gray: #f8fafc;
+            --medium-gray: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--medium-blue) 50%, #334155 100%);
+            color: #333;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-opacity="0.3"/><stop offset="100%" stop-opacity="0"/></radialGradient></defs><circle cx="200" cy="200" r="100" fill="url(%23a)"/><circle cx="800" cy="800" r="150" fill="url(%23a)"/></svg>') no-repeat;
+            background-size: cover;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .brand-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            z-index: 1001;
+            box-shadow: 0 2px 10px rgba(126, 199, 78, 0.3);
+        }
+
+        .slideshow-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            padding: 10px;
+        }
+
+        .slide {
+            display: none;
+            padding: 40px 60px 80px 60px;
+            text-align: center;
+            height: calc(100vh - 20px);
+            background: linear-gradient(145deg, #ffffff 0%, var(--light-gray) 100%);
+            border-radius: 25px;
+            box-shadow: 
+                0 30px 60px rgba(0,0,0,0.2),
+                0 15px 30px rgba(0,0,0,0.1),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(126, 199, 78, 0.03) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(91, 169, 59, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            border-radius: 25px;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95) rotateX(10deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotateX(0deg);
+            }
+        }
+
+        h1 {
+            color: var(--dark-blue);
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 25px;
+            text-shadow: 0 6px 20px rgba(15, 23, 42, 0.15);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        h2 {
+            color: var(--medium-blue);
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 35px;
+            padding-bottom: 20px;
+            position: relative;
+            letter-spacing: -0.02em;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-green), var(--secondary-green));
+            border-radius: 2px;
+        }
+
+        h3 {
+            color: var(--medium-blue);
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 18px;
+            letter-spacing: -0.01em;
+        }
+
+        p, li {
+            font-size: 1.15em;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-align: left;
+            color: #374151;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .logo-section {
+            text-align: center;
+        }
+
+        .main-logo {
+            max-width: 450px;
+            filter: drop-shadow(0 8px 25px rgba(0,0,0,0.15));
+            margin-bottom: 30px;
+        }
+
+        .partner-logos {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        .partner-logos img {
+            max-width: 180px;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1));
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f9fafb 100%);
+            padding: 35px;
+            border-radius: 20px;
+            border-left: 6px solid var(--primary-green);
+            box-shadow: 
+                0 15px 35px rgba(0,0,0,0.08),
+                0 6px 15px rgba(0,0,0,0.04);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(126, 199, 78, 0.03) 0%, rgba(91, 169, 59, 0.03) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.15),
+                0 12px 25px rgba(0,0,0,0.08);
+            border-left-color: var(--secondary-green);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .image-showcase {
+            margin: 30px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .main-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.15),
+                0 10px 20px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255,255,255,0.8);
+            transition: all 0.3s ease;
+        }
+
+        .main-image:hover {
+            transform: scale(1.02);
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.2),
+                0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .image-caption {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--medium-gray);
+        }
+
+        .image-description {
+            font-size: 1em;
+            color: #9ca3af;
+            margin-top: 8px;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #f0fff4 0%, #dcfce7 100%);
+            padding: 30px;
+            border-left: 8px solid var(--primary-green);
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: 0 8px 20px rgba(126, 199, 78, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 800;
+            color: var(--primary-green);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: var(--medium-gray);
+            margin-top: 10px;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 20px;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 10px 25px rgba(126, 199, 78, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-4px) scale(1.08);
+            box-shadow: 0 15px 35px rgba(126, 199, 78, 0.5);
+        }
+
+        button:active {
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        button:disabled {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        button:disabled::before {
+            display: none;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 35px;
+            right: 35px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            color: white;
+            padding: 16px 28px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(126, 199, 78, 0.3);
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .image-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+
+        .image-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: all 0.3s ease;
+        }
+
+        .image-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        ul {
+            text-align: left;
+            margin-left: 25px;
+        }
+
+        li {
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        li::before {
+            content: '✓';
+            color: var(--primary-green);
+            font-weight: bold;
+            position: absolute;
+            left: -20px;
+        }
+
+        /* Corporate Title Slide Styles */
+        .talia-branding {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            z-index: 1000;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+        
+        .talia-branding:hover {
+            opacity: 1;
+        }
+        
+        .talia-logo-small {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1.2em;
+            color: var(--primary-green);
+            text-transform: lowercase;
+            letter-spacing: -0.05em;
+            margin-bottom: 2px;
+        }
+        
+        .talia-subtitle-small {
+            font-size: 0.7em;
+            color: var(--medium-gray);
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        
+        .corporate-title-slide {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 30%, #334155 70%, #475569 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .corporate-content {
+            z-index: 2;
+            width: 70%;
+        }
+
+        .corporate-header {
+            margin-bottom: 150px;
+        }
+
+        .corporate-title {
+            color: white !important;
+            font-size: 4.5em !important;
+            font-weight: 300 !important;
+            margin-bottom: 10px !important;
+            letter-spacing: -0.02em;
+            text-align: left;
+        }
+
+        .corporate-underline {
+            width: 100px;
+            height: 4px;
+            background: #fbbf24;
+            margin-bottom: 30px;
+        }
+
+        .corporate-subtitle {
+            color: white !important;
+            font-size: 2.2em !important;
+            font-weight: 300 !important;
+            margin-bottom: 0 !important;
+            border: none !important;
+            padding: 0 !important;
+            text-align: left;
+            letter-spacing: -0.01em;
+        }
+
+        .corporate-subtitle::after {
+            display: none;
+        }
+
+        .corporate-details {
+            margin-bottom: 100px;
+        }
+
+        .detail-item {
+            display: flex;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .detail-label {
+            color: #e5e7eb;
+            font-weight: 400;
+            min-width: 150px;
+        }
+
+        .detail-value {
+            color: white;
+            font-weight: 500;
+        }
+
+        .talia-logo {
+            position: absolute;
+            bottom: 80px;
+            right: 100px;
+            text-align: right;
+        }
+
+        .logo-text {
+            display: block;
+            font-size: 4em;
+            font-weight: 300;
+            color: white;
+            letter-spacing: -0.05em;
+        }
+
+        .logo-subtitle {
+            display: block;
+            font-size: 1em;
+            color: #94a3b8;
+            margin-top: 5px;
+            font-weight: 300;
+        }
+
+        .corporate-decorative-elements {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .blue-arc-top {
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(59, 130, 246, 0.3), rgba(147, 197, 253, 0.2));
+            opacity: 0.7;
+        }
+
+        .blue-arc-bottom {
+            position: absolute;
+            bottom: -300px;
+            left: -100px;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: linear-gradient(225deg, rgba(59, 130, 246, 0.2), rgba(147, 197, 253, 0.1));
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 30px 40px;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            h2 {
+                font-size: 2.2em;
+            }
+            
+            .corporate-title-slide {
+                padding: 40px 30px;
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .corporate-content {
+                width: 100%;
+            }
+            
+            .corporate-title {
+                font-size: 3em !important;
+            }
+            
+            .corporate-subtitle {
+                font-size: 1.8em !important;
+            }
+            
+            .talia-logo {
+                position: static;
+                margin-top: 40px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="brand-header"></div>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="slideshow-container">
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">16</span>
+        </div>
+
+        <!-- Slide 1: Corporate Title Slide -->
+        <div class="slide corporate-title-slide">
+            <div class="corporate-content">
+                <div class="corporate-header">
+                    <h1 class="corporate-title">SmartPTT</h1>
+                    <div class="corporate-underline"></div>
+                    <h2 class="corporate-subtitle">MOTOTRBO Dispatch Software Presentation</h2>
+                </div>
+                
+                <div class="corporate-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Prepared by:</span>
+                        <span class="detail-value">Laith Hussein</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Role:</span>
+                        <span class="detail-value">Technical Lead</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Company:</span>
+                        <span class="detail-value">Talia Limited</span>
+                    </div>
+                </div>
+                
+                <div class="talia-logo">
+                    <span class="logo-text">talia</span>
+                    <span class="logo-subtitle">A Gateway to the Future</span>
+                </div>
+            </div>
+            
+            <div class="corporate-decorative-elements">
+                <div class="blue-arc-top"></div>
+                <div class="blue-arc-bottom"></div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Hero Title -->
+        <div class="slide">
+            <div class="hero-content">
+                <div class="logo-section">
+                    <img src="smartptt_logo.png" alt="SmartPTT Logo" class="main-logo">
+                    <h2>Professional MOTOTRBO Dispatch Solution</h2>
+                    <div class="highlight">
+                        <p style="font-size: 1.4em; font-weight: 600; text-align: center; color: var(--medium-blue);">
+                            Integrated Voice & Data Dispatch Software for Mission-Critical Communications
+                        </p>
+                    </div>
+                </div>
+            <div class="partner-logos">
+                <img src="mototrbo_logo.png" alt="MOTOTRBO">
+            </div>
+        </div>
+        <div class="talia-branding">
+            <div class="talia-logo-small">talia</div>
+            <div class="talia-subtitle-small">A Gateway to the Future</div>
+        </div>
+        </div>
+
+        <!-- Slide 2: Main Console Interface -->
+        <div class="slide">
+            <h2>SmartPTT Dispatch Console</h2>
+            <div class="image-showcase">
+                <img src="smartptt_console.webp" alt="SmartPTT Console Interface" class="main-image">
+                <div class="image-caption">Professional Dispatch Console</div>
+                <div class="image-description">Complete control center for MOTOTRBO radio communications</div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">24/7</span>
+                    <div class="stat-label">Operations</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">1000+</span>
+                    <div class="stat-label">Users Supported</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">99.9%</span>
+                    <div class="stat-label">Reliability</div>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Product Portfolio -->
+        <div class="slide">
+            <h2>SmartPTT Product Portfolio</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🏢 SmartPTT Enterprise</h3>
+                    <p>Comprehensive dispatch solution with advanced features for large organizations requiring complete communication management.</p>
+                    <ul>
+                        <li>Advanced user management</li>
+                        <li>Multi-site operations</li>
+                        <li>Enterprise integrations</li>
+                        <li>Custom reporting</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>⭐ SmartPTT PLUS</h3>
+                    <p>Enhanced dispatch software with additional capabilities for growing organizations with expanding communication needs.</p>
+                    <ul>
+                        <li>Enhanced voice dispatch</li>
+                        <li>GPS tracking</li>
+                        <li>Data applications</li>
+                        <li>Recording system</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🚀 SmartPTT Express</h3>
+                    <p>Streamlined dispatch solution perfect for smaller operations requiring essential communication features.</p>
+                    <ul>
+                        <li>Basic voice dispatch</li>
+                        <li>Simple user interface</li>
+                        <li>Core messaging</li>
+                        <li>Easy deployment</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📻 RG-2000 Gateway</h3>
+                    <p>Professional radio gateway solution connecting MOTOTRBO systems with dispatch applications seamlessly.</p>
+                    <ul>
+                        <li>System connectivity</li>
+                        <li>Protocol translation</li>
+                        <li>Network bridging</li>
+                        <li>Redundancy support</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Voice Dispatch Features -->
+        <div class="slide">
+            <h2>Advanced Voice Dispatch</h2>
+            <div class="two-column">
+                <div>
+                    <img src="smartptt_voice_dispatch.webp" alt="Voice Dispatch Interface" class="main-image">
+                    <div class="image-caption">Voice Dispatch Control Panel</div>
+                </div>
+                <div>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <h3>📞 Call Management</h3>
+                            <ul>
+                                <li>Individual & group calls</li>
+                                <li>Priority call handling</li>
+                                <li>Call queuing system</li>
+                                <li>Conference calling</li>
+                            </ul>
+                        </div>
+                        <div class="feature-card">
+                            <h3>🎚️ Audio Control</h3>
+                            <ul>
+                                <li>Volume per channel</li>
+                                <li>Audio mixing</li>
+                                <li>Noise suppression</li>
+                                <li>Quality enhancement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Emergency Management -->
+        <div class="slide">
+            <h2>Emergency Management System</h2>
+            <div class="image-showcase">
+                <img src="emergency_management.png" alt="Emergency Management Interface" class="main-image">
+                <div class="image-caption">Emergency Response Dashboard</div>
+                <div class="image-description">Comprehensive emergency handling with instant alerts and location tracking</div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🚨 Emergency Alerts</h3>
+                    <ul>
+                        <li>One-button emergency activation</li>
+                        <li>Silent alarm capabilities</li>
+                        <li>Automatic escalation</li>
+                        <li>Mass notification system</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📍 Location Tracking</h3>
+                    <ul>
+                        <li>Real-time GPS tracking</li>
+                        <li>Emergency location services</li>
+                        <li>Geofence monitoring</li>
+                        <li>Man-down detection</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 6: GPS Tracking & Mapping -->
+        <div class="slide">
+            <h2>GPS Tracking & Location Services</h2>
+            <div class="two-column">
+                <div>
+                    <img src="smartptt_gps_tracking.jpg" alt="GPS Tracking Interface" class="main-image">
+                    <div class="image-caption">Real-time GPS Tracking</div>
+                </div>
+                <div>
+                    <img src="indoor_location.jpg" alt="Indoor Location Tracking" class="main-image">
+                    <div class="image-caption">Indoor Location Services</div>
+                </div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🗺️ Outdoor Tracking</h3>
+                    <ul>
+                        <li>GPS position reporting</li>
+                        <li>Route tracking</li>
+                        <li>Breadcrumb trails</li>
+                        <li>Speed monitoring</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🏢 Indoor Positioning</h3>
+                    <ul>
+                        <li>Building floor plans</li>
+                        <li>WiFi-based positioning</li>
+                        <li>Bluetooth beacons</li>
+                        <li>Zone-based tracking</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Event Logging & Recording -->
+        <div class="slide">
+            <h2>Comprehensive Logging & Recording</h2>
+            <div class="image-showcase">
+                <img src="event_logging.png" alt="Event Logging System" class="main-image">
+                <div class="image-caption">Advanced Event Logging Dashboard</div>
+                <div class="image-description">Complete audit trail with searchable logs and compliance reporting</div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>📹 Audio Recording</h3>
+                    <ul>
+                        <li>Multi-channel recording</li>
+                        <li>High-quality digital audio</li>
+                        <li>Selective recording</li>
+                        <li>Playback controls</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📝 Event Logging</h3>
+                    <ul>
+                        <li>Complete system events</li>
+                        <li>User actions tracking</li>
+                        <li>Communication logs</li>
+                        <li>Security audit trails</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🔍 Search & Analysis</h3>
+                    <ul>
+                        <li>Advanced search filters</li>
+                        <li>Time-based queries</li>
+                        <li>Export capabilities</li>
+                        <li>Report generation</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>⚖️ Compliance</h3>
+                    <ul>
+                        <li>Regulatory compliance</li>
+                        <li>Legal hold features</li>
+                        <li>Chain of custody</li>
+                        <li>Court-admissible records</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 8: System Monitoring -->
+        <div class="slide">
+            <h2>System Monitoring & Analytics</h2>
+            <div class="two-column">
+                <div>
+                    <img src="monitoring.jpg" alt="System Monitoring Dashboard" class="main-image">
+                    <div class="image-caption">Real-time System Monitoring</div>
+                </div>
+                <div>
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <h3>📊 Performance Metrics</h3>
+                            <ul>
+                                <li>System health monitoring</li>
+                                <li>Network performance</li>
+                                <li>User activity stats</li>
+                                <li>Resource utilization</li>
+                            </ul>
+                        </div>
+                        <div class="feature-card">
+                            <h3>⚡ Real-time Alerts</h3>
+                            <ul>
+                                <li>System status alerts</li>
+                                <li>Performance warnings</li>
+                                <li>Capacity notifications</li>
+                                <li>Maintenance reminders</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Web Client Interface -->
+        <div class="slide">
+            <h2>Web Client & Remote Access</h2>
+            <div class="image-showcase">
+                <img src="web_client.jpg" alt="Web Client Interface" class="main-image">
+                <div class="image-caption">Browser-based Dispatch Client</div>
+                <div class="image-description">Access SmartPTT from anywhere with secure web-based interface</div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🌐 Web-based Access</h3>
+                    <ul>
+                        <li>Browser compatibility</li>
+                        <li>No software installation</li>
+                        <li>Cross-platform support</li>
+                        <li>Mobile responsiveness</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🔐 Secure Remote Access</h3>
+                    <ul>
+                        <li>VPN connectivity</li>
+                        <li>SSL encryption</li>
+                        <li>Multi-factor authentication</li>
+                        <li>Session management</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📱 Multi-device Support</h3>
+                    <ul>
+                        <li>Desktop computers</li>
+                        <li>Laptops and tablets</li>
+                        <li>Mobile devices</li>
+                        <li>Touch interfaces</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 10: MOTOTRBO Integration -->
+        <div class="slide">
+            <h2>Native MOTOTRBO Integration</h2>
+            <div class="highlight">
+                <h3>📻 Certified MOTOTRBO Application</h3>
+                <p style="text-align: center; font-size: 1.3em;">SmartPTT is officially certified by Motorola Solutions for seamless integration with MOTOTRBO radio systems.</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🔗 System Compatibility</h3>
+                    <ul>
+                        <li>Conventional systems</li>
+                        <li>IP Site Connect</li>
+                        <li>Capacity Plus</li>
+                        <li>Connect Plus</li>
+                        <li>TETRA systems</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>⚙️ Advanced Features</h3>
+                    <ul>
+                        <li>Radio programming</li>
+                        <li>Over-the-air updates</li>
+                        <li>Channel management</li>
+                        <li>Zone control</li>
+                        <li>Radio monitoring</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📡 Data Services</h3>
+                    <ul>
+                        <li>Location services</li>
+                        <li>Emergency services</li>
+                        <li>Telemetry data</li>
+                        <li>Work order management</li>
+                        <li>Custom applications</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🛡️ Security Integration</h3>
+                    <ul>
+                        <li>AES encryption</li>
+                        <li>DES encryption</li>
+                        <li>Authentication keys</li>
+                        <li>Secure protocols</li>
+                        <li>Access control</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Industry Applications -->
+        <div class="slide">
+            <h2>Industry Applications</h2>
+            <div class="image-grid">
+                <div class="image-item">
+                    <img src="smartptt_console.webp" alt="Public Safety">
+                    <div class="image-overlay">
+                        <h3>🚔 Public Safety</h3>
+                        <p>Police, Fire, EMS Operations</p>
+                    </div>
+                </div>
+                <div class="image-item">
+                    <img src="monitoring.jpg" alt="Transportation">
+                    <div class="image-overlay">
+                        <h3>🚛 Transportation</h3>
+                        <p>Fleet & Logistics Management</p>
+                    </div>
+                </div>
+                <div class="image-item">
+                    <img src="smartptt_voice_dispatch.webp" alt="Industrial">
+                    <div class="image-overlay">
+                        <h3>🏭 Industrial</h3>
+                        <p>Manufacturing & Mining</p>
+                    </div>
+                </div>
+                <div class="image-item">
+                    <img src="emergency_management.png" alt="Utilities">
+                    <div class="image-overlay">
+                        <h3>⚡ Utilities</h3>
+                        <p>Power, Water, Gas Services</p>
+                    </div>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Technical Specifications -->
+        <div class="slide">
+            <h2>Technical Specifications</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🖥️ System Requirements</h3>
+                    <ul>
+                        <li>Windows 10/11, Server 2019/2022</li>
+                        <li>Minimum 4GB RAM, 8GB recommended</li>
+                        <li>SQL Server database support</li>
+                        <li>TCP/IP network connectivity</li>
+                        <li>Sound card for audio</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>⚡ Performance</h3>
+                    <ul>
+                        <li>Support for 1000+ users</li>
+                        <li>Sub-second call setup</li>
+                        <li>99.9% system uptime</li>
+                        <li>Low latency audio (< 150ms)</li>
+                        <li>Scalable architecture</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🔧 Integration APIs</h3>
+                    <ul>
+                        <li>RESTful web services</li>
+                        <li>SOAP API support</li>
+                        <li>Database connectivity</li>
+                        <li>Third-party integrations</li>
+                        <li>Custom development SDKs</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📊 Audio Quality</h3>
+                    <ul>
+                        <li>16-bit, 8-48 kHz sampling</li>
+                        <li>Multiple codec support</li>
+                        <li>Automatic gain control</li>
+                        <li>Echo cancellation</li>
+                        <li>Noise reduction</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Security & Compliance -->
+        <div class="slide">
+            <h2>Security & Compliance</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🔒 Data Security</h3>
+                    <ul>
+                        <li>AES-256 encryption</li>
+                        <li>Secure key management</li>
+                        <li>Database encryption</li>
+                        <li>Secure transmission</li>
+                        <li>Access logging</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>👤 User Security</h3>
+                    <ul>
+                        <li>Multi-factor authentication</li>
+                        <li>Role-based permissions</li>
+                        <li>Session management</li>
+                        <li>Password policies</li>
+                        <li>Account lockout</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📋 Compliance Standards</h3>
+                    <ul>
+                        <li>FIPS 140-2 compliance</li>
+                        <li>Common Criteria EAL</li>
+                        <li>P25 CAP compliance</li>
+                        <li>HIPAA compatibility</li>
+                        <li>SOX compliance</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🛡️ Network Security</h3>
+                    <ul>
+                        <li>VPN support</li>
+                        <li>Firewall compatibility</li>
+                        <li>Intrusion detection</li>
+                        <li>Network segmentation</li>
+                        <li>DMZ deployment</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Support & Services -->
+        <div class="slide">
+            <h2>Professional Support & Services</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🚀 Implementation</h3>
+                    <ul>
+                        <li>Professional installation</li>
+                        <li>System configuration</li>
+                        <li>Integration services</li>
+                        <li>Testing & validation</li>
+                        <li>Go-live support</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📞 Technical Support</h3>
+                    <ul>
+                        <li>24/7 support availability</li>
+                        <li>Remote diagnostics</li>
+                        <li>Proactive monitoring</li>
+                        <li>Software updates</li>
+                        <li>Performance optimization</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>📚 Training</h3>
+                    <ul>
+                        <li>User training programs</li>
+                        <li>Administrator courses</li>
+                        <li>Online learning portal</li>
+                        <li>Certification programs</li>
+                        <li>Custom training plans</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🔧 Maintenance</h3>
+                    <ul>
+                        <li>Preventive maintenance</li>
+                        <li>System health checks</li>
+                        <li>Performance tuning</li>
+                        <li>Backup verification</li>
+                        <li>Upgrade planning</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Conclusion -->
+        <div class="slide">
+            <h2>Why Choose SmartPTT?</h2>
+            <div class="highlight">
+                <h3>🎯 The Complete MOTOTRBO Dispatch Solution</h3>
+                <p style="text-align: center; font-size: 1.3em; color: var(--medium-blue);">
+                    SmartPTT delivers professional-grade dispatch capabilities specifically designed for MOTOTRBO systems, 
+                    ensuring reliable, secure, and efficient communications for mission-critical operations.
+                </p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>✅ Proven Reliability</h3>
+                    <ul>
+                        <li>99.9% system uptime</li>
+                        <li>Mission-critical performance</li>
+                        <li>24/7 operations support</li>
+                        <li>Redundant architecture</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🔗 Native Integration</h3>
+                    <ul>
+                        <li>Certified MOTOTRBO application</li>
+                        <li>Seamless system integration</li>
+                        <li>Full feature compatibility</li>
+                        <li>Future-proof technology</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🚀 Scalable Solution</h3>
+                    <ul>
+                        <li>Small to enterprise deployments</li>
+                        <li>Flexible licensing options</li>
+                        <li>Modular architecture</li>
+                        <li>Growth-ready platform</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="stats-grid" style="margin-top: 40px;">
+                <div class="stat-item">
+                    <span class="stat-number">20+</span>
+                    <div class="stat-label">Years Experience</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">10K+</span>
+                    <div class="stat-label">Deployments Worldwide</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">100+</span>
+                    <div class="stat-label">Countries</div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">24/7</span>
+                    <div class="stat-label">Global Support</div>
+                </div>
+            </div>
+            <div class="talia-branding">
+                <div class="talia-logo-small">talia</div>
+                <div class="talia-subtitle-small">A Gateway to the Future</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="changeSlide(-1)" id="prevBtn">❮ Previous</button>
+        <button onclick="changeSlide(1)" id="nextBtn">Next ❯</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            // Hide all slides
+            slides.forEach(slide => {
+                slide.style.display = 'none';
+                slide.classList.remove('active');
+            });
+            
+            currentSlideIndex = n;
+            if (currentSlideIndex < 0) currentSlideIndex = 0;
+            if (currentSlideIndex >= totalSlides) currentSlideIndex = totalSlides - 1;
+            
+            // Show current slide
+            slides[currentSlideIndex].style.display = 'block';
+            slides[currentSlideIndex].classList.add('active');
+            
+            document.getElementById('currentSlide').textContent = currentSlideIndex + 1;
+            
+            // Update progress bar
+            const progressBar = document.getElementById('progressBar');
+            const progressPercent = ((currentSlideIndex + 1) / totalSlides) * 100;
+            progressBar.style.width = progressPercent + '%';
+            
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlideIndex === 0;
+            document.getElementById('nextBtn').disabled = currentSlideIndex === totalSlides - 1;
+        }
+
+        function changeSlide(n) {
+            const newSlideIndex = currentSlideIndex + n;
+            if (newSlideIndex >= 0 && newSlideIndex < totalSlides) {
+                showSlide(newSlideIndex);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight' || event.key === ' ') {
+                changeSlide(1);
+            } else if (event.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (event.key === 'Home') {
+                showSlide(0);
+            } else if (event.key === 'End') {
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        // Auto-play option (uncomment to enable)
+        // setInterval(() => {
+        //     if (currentSlideIndex < totalSlides - 1) {
+        //         changeSlide(1);
+        //     }
+        // }, 10000); // Auto-advance every 10 seconds
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
